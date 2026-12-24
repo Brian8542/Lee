@@ -30,6 +30,13 @@ def find_dbs():
 
 
 def open_copy(path):
+    """읽기 전용으로 연다. 실패하면 사본을 만들어 연다 (원본은 절대 수정하지 않음)."""
+    try:
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        con.execute("SELECT 1 FROM sqlite_master LIMIT 1")
+        return con
+    except sqlite3.Error:
+        pass
     tmp = tempfile.mkdtemp()
     for suffix in ("", "-wal", "-shm"):
         if os.path.exists(path + suffix):
