@@ -6,6 +6,7 @@
         python3 usage.py --schema   # DB 구조만 출력 (문제 해결용)
 """
 import glob, os, re, shutil, sqlite3, sys, tempfile
+from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 
@@ -13,6 +14,13 @@ HOME = os.path.expanduser("~")
 SEARCH_DIRS = [f"{HOME}/Library/Application Support/Wispr Flow",
                f"{HOME}/Library/Application Support/wispr-flow",
                f"{HOME}/Library/Application Support/Flow"]
+for _env in ("APPDATA", "LOCALAPPDATA"):          # Windows
+    if os.environ.get(_env):
+        SEARCH_DIRS += [os.path.join(os.environ[_env], n) for n in ("Wispr Flow", "wispr-flow", "WisprFlow")]
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 TIME_HINTS = ("timestamp", "createdat", "created_at", "time", "date")
 TEXT_HINTS = ("formattedtext", "editedtext", "asrtext", "text", "transcript")
 WORD_HINTS = ("numwords", "wordcount", "words")
@@ -32,7 +40,7 @@ def find_dbs():
 def open_copy(path):
     """읽기 전용으로 연다. 실패하면 사본을 만들어 연다 (원본은 절대 수정하지 않음)."""
     try:
-        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        con = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
         con.execute("SELECT 1 FROM sqlite_master LIMIT 1")
         return con
     except sqlite3.Error:
@@ -202,6 +210,19 @@ def main():
         print("\n■ 많이 쓴 앱 Top 10 (단어)")
         for a, w in apps.most_common(10):
             print(f"  {w/tot_w:5.1%}  {a}")
+
+    if {"micDevice", "numWords"} <= set(cols):
+        print("\n■ 마이크별 성공률 · 평균 반응 속도")
+        lat = '"e2eLatency"' if "e2eLatency" in cols else "NULL"
+        for mic, n, ok, l in con.execute(
+                f'SELECT "micDevice", COUNT(*), SUM("numWords">0), AVG({lat}) FROM "{table}" '
+                f'WHERE "micDevice" IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 8'):
+            print(f"  {ok/n:4.0%}  {n:5d}회  " + (f"{l/1000:4.2f}초  " if l else "") + str(mic))
+    if "status" in cols:
+        empty = con.execute(f'SELECT COUNT(*) FROM "{table}" WHERE "status" IS NULL').fetchone()[0]
+        if empty:
+            print(f"\n■ 내용 없는 빈 기록: {empty:,}건 (하루 약 {empty/span_days:,.0f}건)"
+                  " - 많으면 녹음 단축키가 실수로 눌리고 있을 수 있음")
     print()
 
 
