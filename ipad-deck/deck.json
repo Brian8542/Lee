@@ -1,41 +1,41 @@
 {
   "pages": [
     {
-      "name": "업무",
+      "name": "Work",
       "keys": [
         {"label": "Claude", "icon": "spark", "color": "#e88a63", "action": {"app": "Claude"}},
         {"label": "Chrome", "icon": "globe", "color": "#6aa7ff", "action": {"app": "Google Chrome"}},
-        {"label": "어사이드", "icon": "window", "color": "#e8e6df", "action": {"app": "Aside"}},
-        {"label": "그록봇", "icon": "text", "color": "#a78bfa", "action": {"app": "Grok Bot"}},
-        {"label": "미리 알림", "icon": "check", "color": "#ffb454", "action": {"app": "Reminders"}},
+        {"label": "Aside", "icon": "window", "color": "#e8e6df", "action": {"app": "Aside"}},
+        {"label": "Grok Bot", "icon": "text", "color": "#a78bfa", "action": {"app": "Grok Bot"}},
+        {"label": "Reminders", "icon": "check", "color": "#ffb454", "action": {"app": "Reminders"}},
 
-        {"label": "업무 메일", "icon": "mail", "color": "#4fd1a1", "action": {"url": "https://mail.worksmobile.com"}},
-        {"label": "캘린더", "icon": "calendar", "color": "#ff7a7a", "action": {"url": "https://calendar.google.com"}},
-        {"label": "드라이브", "icon": "folder", "color": "#ffd166", "action": {"url": "https://drive.google.com"}},
+        {"label": "Mail", "icon": "mail", "color": "#10a37f", "action": {"url": "https://mail.worksmobile.com"}},
+        {"label": "Calendar", "icon": "calendar", "color": "#ef4444", "action": {"url": "https://calendar.google.com"}},
+        {"label": "Drive", "icon": "folder", "color": "#eab308", "action": {"url": "https://drive.google.com"}},
         {"label": "Finder", "icon": "window", "color": "#6aa7ff", "action": {"app": "Finder"}},
-        {"label": "다운로드", "icon": "download", "color": "#9fe870", "action": {"folder": "~/Downloads"}},
+        {"label": "Downloads", "icon": "download", "color": "#3b82f6", "action": {"folder": "~/Downloads"}},
 
-        {"label": "클로드 듀엣", "icon": "copy", "color": "#e88a63", "action": {"app": "Claude Duet"}},
-        {"label": "카톡", "icon": "text", "color": "#ffd166", "action": {"app": "KakaoTalk"}},
-        {"label": "모든 창", "icon": "grid", "color": "#c4b5fd", "action": {"app": "Mission Control"}},
-        {"label": "음소거", "icon": "mute", "color": "#ff7a7a", "action": {"mute": true}},
-        {"label": "X", "icon": "globe", "color": "#e8e6df", "action": {"url": "https://x.com"}}
+        {"label": "Claude Duet", "icon": "copy", "color": "#e88a63", "action": {"app": "Claude Duet"}},
+        {"label": "KakaoTalk", "icon": "text", "color": "#ffd166", "action": {"app": "KakaoTalk"}},
+        {"label": "All Windows", "icon": "grid", "color": "#c4b5fd", "action": {"app": "Mission Control"}},
+        {"label": "Mute", "icon": "mute", "color": "#dc2626", "action": {"mute": true}},
+        {"label": "X", "icon": "x", "color": "#5b6470", "action": {"url": "https://x.com"}}
       ]
     },
     {
-      "name": "AI · 음악",
+      "name": "AI & Music",
       "keys": [
-        {"label": "결론 먼저", "icon": "text", "color": "#e88a63", "action": {"paste": "결론부터 말하고, 근거는 번호를 매겨 숫자와 함께 정리해 주세요."}},
-        {"label": "검증 요청", "icon": "check", "color": "#4fd1a1", "action": {"paste": "방금 결과를 처음부터 다시 검증해 주세요. 숫자는 다시 계산하고, 틀렸거나 확인하지 못한 것은 따로 표시해 주세요."}},
-        {"label": "쉬운 말로", "icon": "text", "color": "#6aa7ff", "action": {"paste": "전문 용어를 빼고 쉬운 말로 다시 설명해 주세요."}},
-        {"label": "복사", "icon": "copy", "color": "#a8b3c2", "action": {"keys": "cmd+c"}},
-        {"label": "붙여넣기", "icon": "note", "color": "#a8b3c2", "action": {"keys": "cmd+v"}},
+        {"label": "Answer First", "icon": "text", "color": "#e2703a", "action": {"paste": "결론부터 말하고, 근거는 번호를 매겨 숫자와 함께 정리해 주세요."}},
+        {"label": "Double-Check", "icon": "check", "color": "#0d9488", "action": {"paste": "방금 결과를 처음부터 다시 검증해 주세요. 숫자는 다시 계산하고, 틀렸거나 확인하지 못한 것은 따로 표시해 주세요."}},
+        {"label": "Plain Words", "icon": "text", "color": "#3b82f6", "action": {"paste": "전문 용어를 빼고 쉬운 말로 다시 설명해 주세요."}},
+        {"label": "Copy", "icon": "copy", "color": "#64748b", "action": {"keys": "cmd+c"}},
+        {"label": "Paste", "icon": "note", "color": "#64748b", "action": {"keys": "cmd+v"}},
 
-        {"label": "이전 곡", "icon": "previous", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", "k"]}},
-        {"label": "재생 · 정지", "icon": "play", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", ";"]}},
-        {"label": "다음 곡", "icon": "next", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", "j"]}},
-        {"label": "유튜브 뮤직", "icon": "music", "color": "#ff7a7a", "action": {"app": "YouTube Music"}},
-        {"label": "되돌리기", "icon": "undo", "color": "#ffb454", "action": {"keys": "cmd+z"}}
+        {"label": "Previous", "icon": "previous", "color": "#db2777", "action": {"appkeys": ["YouTube Music", "k"]}},
+        {"label": "Play / Pause", "icon": "play", "color": "#db2777", "action": {"appkeys": ["YouTube Music", ";"]}},
+        {"label": "Next", "icon": "next", "color": "#db2777", "action": {"appkeys": ["YouTube Music", "j"]}},
+        {"label": "YouTube Music", "icon": "music", "color": "#ff7a7a", "action": {"app": "YouTube Music"}},
+        {"label": "Undo", "icon": "undo", "color": "#d97706", "action": {"keys": "cmd+z"}}
       ]
     }
   ]

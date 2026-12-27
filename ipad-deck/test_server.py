@@ -1,4 +1,5 @@
 import json
+import plistlib
 import tempfile
 import threading
 import unittest
@@ -102,6 +103,34 @@ class DeckTest(unittest.TestCase):
         self.fake_mac(opens=False)
         self.assertEqual(self.press(1, 6)[0], 422)
         self.assertFalse([c for c in self.calls if c[0][0] == "osascript"])
+
+    def test_app_icon(self):
+        apps = Path(self.dir.name) / "apps"
+        contents = apps / "Claude.app" / "Contents"
+        contents.mkdir(parents=True)
+        (contents / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIconFile": "AppIcon"}))
+        old, server.APP_FOLDERS = server.APP_FOLDERS, [apps]
+        self.addCleanup(setattr, server, "APP_FOLDERS", old)
+
+        def call(argv, text=None, timeout=8):
+            self.assertTrue(argv[6].endswith("Resources/AppIcon.icns"))
+            Path(argv[-1]).write_bytes(b"png")
+            return ""
+        self.mac.call = call
+
+        def status(path, token):
+            req = urllib.request.Request("http://127.0.0.1:%d%s" % (self.http.server_port, path),
+                                         headers={"Authorization": "Bearer " + token})
+            try:
+                with urllib.request.urlopen(req) as r:
+                    return r.status, r.read()
+            except urllib.error.HTTPError as e:
+                with e:
+                    return e.code, None
+        self.assertEqual(status("/api/icon/Claude", self.auth.token), (200, b"png"))
+        self.assertEqual(status("/api/icon/Claude", "")[0], 401)
+        self.assertEqual(status("/api/icon/..%2FClaude", self.auth.token)[0], 404)
+        self.assertEqual(status("/api/icon/Aside", self.auth.token)[0], 404)
 
     def test_folder(self):
         self.mac.perform({"folder": self.dir.name})

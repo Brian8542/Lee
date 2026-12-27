@@ -55,10 +55,10 @@ def main(target):
             ctypes.addressof(c_void_p.in_dll(cf, "kCFTypeDictionaryValueCallBacks")))
         found = hi.TISCreateInputSourceList(query, False)
         if not found or not cf.CFArrayGetCount(found):
-            sys.exit("입력기를 찾지 못했습니다: " + target)
+            sys.exit("Input source not found: " + target)
         source = cf.CFArrayGetValueAtIndex(found, 0)
     if name(source) != before and hi.TISSelectInputSource(source):
-        sys.exit("입력기를 바꾸지 못했습니다")
+        sys.exit("Could not switch the input source")
     print(before)
 
 
