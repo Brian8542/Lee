@@ -37,7 +37,7 @@ KEYCODES.update({
 MODIFIERS = {"cmd": "command down", "shift": "shift down",
              "alt": "option down", "ctrl": "control down"}
 KNOBS = ("volume", "music", "mic")
-MUSIC = {"playpause": "playpause", "next": "next track", "previous": "previous track"}
+MEDIA_KEYS = {"playpause": 16, "next": 17, "previous": 18}  # 키보드 미디어 키 번호
 
 
 class DeckError(Exception):
@@ -56,6 +56,16 @@ def spotify(command):
     # 실행 중일 때만 보내야 버튼 때문에 앱이 갑자기 켜지지 않는다.
     return ('if application "Spotify" is running then\n'
             'tell application "Spotify" to %s\nend if' % command)
+
+
+def media_script(name):
+    """키보드의 재생·이전·다음 키를 흉내 낸다. 재생 중인 앱이 무엇이든 통한다."""
+    return """ObjC.import("AppKit"); ObjC.import("CoreGraphics");
+[10, 11].forEach(function (phase) {
+  var event = $.NSEvent.otherEventWithTypeLocationModifierFlagsTimestampWindowNumberContextSubtypeData1Data2(
+    14, {x: 0, y: 0}, phase << 8, 0, 0, $(), 8, (%d << 16) | (phase << 8), -1);
+  $.CGEventPost(0, event.CGEvent);
+});""" % MEDIA_KEYS[name]
 
 
 def validate_action(action):
@@ -80,7 +90,7 @@ def validate_action(action):
             key_script(value)
         if kind == "url" and not re.match(r"https?://", value):
             raise DeckError("url은 http:// 또는 https://로 시작해야 합니다")
-        if kind == "music" and value not in MUSIC:
+        if kind == "music" and value not in MEDIA_KEYS:
             raise DeckError("music은 playpause, next, previous 중 하나입니다")
     elif kind == "mute":
         if value is not True:
@@ -142,7 +152,7 @@ class Mac:
             self.call(["pbcopy"], text=value)
             self.script(key_script("cmd+v"))
         elif kind == "music":
-            self.script(spotify(MUSIC[value]))
+            self.call(["osascript", "-l", "JavaScript", "-e", media_script(value)])
         elif kind == "mute":
             self.script("set volume output muted (not (output muted of (get volume settings)))")
         elif kind == "run":

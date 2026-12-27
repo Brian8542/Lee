@@ -69,6 +69,11 @@ class DeckTest(unittest.TestCase):
         self.assertEqual(self.calls[0][0], ["pbcopy"])
         self.assertIn("key code 9 using {command down}", self.calls[1][0][2])
 
+    def test_music_sends_media_key(self):
+        self.press(1, 6)
+        self.assertEqual(self.calls[0][0][:3], ["osascript", "-l", "JavaScript"])
+        self.assertIn("(16 << 16)", self.calls[0][0][4])
+
     def test_levels(self):
         ok = self.request("/api/level", {"name": "volume", "value": 30}, self.auth.token)
         self.assertEqual(ok[0], 200)
