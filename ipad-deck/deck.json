@@ -16,7 +16,7 @@
         {"label": "다운로드", "icon": "download", "color": "#9fe870", "action": {"folder": "~/Downloads"}},
 
         {"label": "클로드 듀엣", "icon": "copy", "color": "#e88a63", "action": {"app": "Claude Duet"}},
-        {"label": "터미널", "icon": "terminal", "color": "#9fe870", "action": {"app": "Terminal"}},
+        {"label": "카톡", "icon": "text", "color": "#ffd166", "action": {"app": "KakaoTalk"}},
         {"label": "모든 창", "icon": "grid", "color": "#c4b5fd", "action": {"app": "Mission Control"}},
         {"label": "음소거", "icon": "mute", "color": "#ff7a7a", "action": {"mute": true}},
         {"label": "X", "icon": "globe", "color": "#e8e6df", "action": {"url": "https://x.com"}}
