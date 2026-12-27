@@ -83,6 +83,8 @@ class DeckTest(unittest.TestCase):
             self.calls.append((argv, text))
             if argv[0] == "open" and opens:
                 current[0] = "/x/YouTube Music.app" if argv[1] == "-a" else argv[1]
+            if argv[1:2] and argv[1].endswith("input_source.py"):
+                return "Korean"
             return MAC_INFO % (current[0], current[0]) if argv[1:2] == ["info"] else ""
         self.mac.call = call
         return current
@@ -92,6 +94,9 @@ class DeckTest(unittest.TestCase):
         self.assertEqual(self.press(1, 6)[0], 200)
         self.assertIn("key code 41", [c[0] for c in self.calls if c[0][0] == "osascript"][0][2])
         self.assertEqual(current[0], "/Applications/Notes.app")
+        order = [c[0][-1] if "input_source" in c[0][1] else "key" for c in self.calls
+                 if "input_source" in c[0][1] or c[0][0] == "osascript"]
+        self.assertEqual(order, ["ascii", "key", "Korean"])
 
     def test_no_key_when_app_does_not_come_forward(self):
         self.fake_mac(opens=False)

@@ -151,7 +151,15 @@ class Mac:
                     raise DeckError(app + " 창을 앞으로 꺼내지 못했습니다")
                 time.sleep(0.05)
             time.sleep(0.2)
-            self.script(key_script(combo))
+            # 한글 입력 상태에서는 j가 "ㅓ"로 들어가므로 누르는 동안만 영문으로 바꾼다.
+            helper = [sys.executable, str(HERE / "input_source.py")]
+            source = self.call(helper + ["ascii"])
+            try:
+                time.sleep(0.1)
+                self.script(key_script(combo))
+                time.sleep(0.1)
+            finally:
+                self.call(helper + [source])
             if before and Path(before).stem != app:
                 time.sleep(0.2)
                 self.call(["open", before])
