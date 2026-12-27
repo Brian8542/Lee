@@ -1,0 +1,42 @@
+{
+  "pages": [
+    {
+      "name": "Work",
+      "keys": [
+        {"label": "Claude", "icon": "spark", "color": "#e88a63", "action": {"app": "Claude"}},
+        {"label": "Claude Duet", "icon": "copy", "color": "#e88a63", "action": {"app": "Claude Duet"}},
+        {"label": "Grok Bot", "icon": "text", "color": "#a78bfa", "action": {"app": "Grok Bot"}},
+        {"label": "Chrome", "icon": "globe", "color": "#6aa7ff", "action": {"app": "Google Chrome"}},
+        {"label": "Aside", "icon": "window", "color": "#e8e6df", "action": {"app": "Aside"}},
+
+        {"label": "Mail", "icon": "mail", "color": "#03b26c", "action": {"url": "https://mail.worksmobile.com"}},
+        {"label": "KakaoTalk", "icon": "text", "color": "#ffd166", "action": {"app": "KakaoTalk"}},
+        {"label": "Calendar", "icon": "gcal", "color": "#ef4444", "action": {"url": "https://calendar.google.com"}},
+        {"label": "Reminders", "icon": "check", "color": "#ffb454", "action": {"app": "Reminders"}},
+        {"label": "Drive", "icon": "gdrive", "color": "#eab308", "action": {"url": "https://drive.google.com"}},
+
+        {"label": "X", "icon": "x", "color": "#5b6470", "action": {"url": "https://x.com"}},
+        {"label": "Finder", "icon": "window", "color": "#6aa7ff", "action": {"app": "Finder"}},
+        {"label": "Downloads", "icon": "download", "color": "#1e8bff", "action": {"folder": "~/Downloads"}},
+        {"label": "All Windows", "icon": "grid", "color": "#c4b5fd", "action": {"app": "Mission Control"}},
+        {"label": "Mute", "icon": "mute", "color": "#ff3b5c", "action": {"mute": true}}
+      ]
+    },
+    {
+      "name": "AI & Music",
+      "keys": [
+        {"label": "Answer First", "icon": "target", "color": "#d97757", "action": {"paste": "결론부터 말하고, 근거는 번호를 매겨 숫자와 함께 정리해 주세요."}},
+        {"label": "Double-Check", "icon": "check", "color": "#d97757", "action": {"paste": "방금 결과를 처음부터 다시 검증해 주세요. 숫자는 다시 계산하고, 틀렸거나 확인하지 못한 것은 따로 표시해 주세요."}},
+        {"label": "Plain Words", "icon": "plain", "color": "#d97757", "action": {"paste": "전문 용어를 빼고 쉬운 말로 다시 설명해 주세요."}},
+        {"label": "Copy", "icon": "copy", "color": "#7c828c", "action": {"keys": "cmd+c"}},
+        {"label": "Paste", "icon": "paste", "color": "#7c828c", "action": {"keys": "cmd+v"}},
+
+        {"label": "Undo", "icon": "undo", "color": "#7c828c", "action": {"keys": "cmd+z"}},
+        {"label": "YouTube Music", "icon": "music", "color": "#ff7a7a", "action": {"app": "YouTube Music"}},
+        {"label": "Previous", "icon": "previous", "color": "#ff0033", "action": {"appkeys": ["YouTube Music", "k"]}},
+        {"label": "Play / Pause", "icon": "play", "color": "#ff0033", "action": {"appkeys": ["YouTube Music", ";"]}},
+        {"label": "Next", "icon": "next", "color": "#ff0033", "action": {"appkeys": ["YouTube Music", "j"]}}
+      ]
+    }
+  ]
+}
