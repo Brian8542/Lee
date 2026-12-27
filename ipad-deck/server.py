@@ -1,0 +1,378 @@
+#!/usr/bin/env python3
+"""아이패드 덱: 아이패드 브라우저를 맥 조종용 버튼판으로 쓰게 해 주는 서버.
+
+파이썬 표준 라이브러리만 사용한다. 아이패드는 버튼 번호만 보내며,
+실제로 실행되는 내용은 맥에 있는 deck.json에 적힌 것뿐이다.
+"""
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import socket
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MAX_PIN_FAILURES = 5
+MAX_BODY = 4096
+
+# 글자가 아닌 키 위치로 보내야 한글 입력 상태에서도 단축키가 먹는다.
+KEYCODES = dict(
+    a=0, s=1, d=2, f=3, h=4, g=5, z=6, x=7, c=8, v=9, b=11, q=12, w=13, e=14,
+    r=15, y=16, t=17, o=31, u=32, i=34, p=35, l=37, j=38, k=40, n=45, m=46,
+    tab=48, space=49, delete=51, esc=53, left=123, right=124, down=125, up=126,
+)
+KEYCODES.update({
+    "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "=": 24, "9": 25,
+    "7": 26, "-": 27, "8": 28, "0": 29, "]": 30, "[": 33, "return": 36,
+    "'": 39, ";": 41, "\\": 42, ",": 43, "/": 44, ".": 47, "`": 50,
+})
+MODIFIERS = {"cmd": "command down", "shift": "shift down",
+             "alt": "option down", "ctrl": "control down"}
+KNOBS = ("volume", "music", "mic")
+MUSIC = {"playpause": "playpause", "next": "next track", "previous": "previous track"}
+
+
+class DeckError(Exception):
+    """화면에 그대로 보여 줄 수 있는 오류."""
+
+
+def key_script(combo):
+    *mods, key = [part.strip().lower() for part in combo.split("+")]
+    if key not in KEYCODES or any(m not in MODIFIERS for m in mods):
+        raise DeckError("알 수 없는 단축키: " + combo)
+    using = " using {%s}" % ", ".join(MODIFIERS[m] for m in mods) if mods else ""
+    return 'tell application "System Events" to key code %d%s' % (KEYCODES[key], using)
+
+
+def spotify(command):
+    # 실행 중일 때만 보내야 버튼 때문에 앱이 갑자기 켜지지 않는다.
+    return ('if application "Spotify" is running then\n'
+            'tell application "Spotify" to %s\nend if' % command)
+
+
+def validate_action(action):
+    if not isinstance(action, dict) or len(action) != 1:
+        raise DeckError("action에는 동작을 하나만 적어야 합니다")
+    kind, value = next(iter(action.items()))
+    if kind == "steps":
+        if not isinstance(value, list) or not value:
+            raise DeckError("steps는 동작 목록이어야 합니다")
+        for step in value:
+            validate_action(step)
+    elif kind == "run":
+        if not isinstance(value, list) or not value or not all(isinstance(v, str) for v in value):
+            raise DeckError('run은 ["명령", "인자"] 형태여야 합니다')
+    elif kind == "wait":
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 10:
+            raise DeckError("wait는 0~10초여야 합니다")
+    elif kind in ("app", "url", "keys", "paste", "music"):
+        if not isinstance(value, str) or not value:
+            raise DeckError(kind + " 값이 비어 있습니다")
+        if kind == "keys":
+            key_script(value)
+        if kind == "url" and not re.match(r"https?://", value):
+            raise DeckError("url은 http:// 또는 https://로 시작해야 합니다")
+        if kind == "music" and value not in MUSIC:
+            raise DeckError("music은 playpause, next, previous 중 하나입니다")
+    elif kind == "mute":
+        if value is not True:
+            raise DeckError("mute는 true로 적습니다")
+    else:
+        raise DeckError("모르는 동작: " + str(kind))
+
+
+class Mac:
+    def __init__(self, demo=False):
+        self.demo = demo
+        self.levels = {"volume": 50, "music": 65, "mic": 70}
+        self.muted = False
+        self.lock = threading.Lock()
+
+    def call(self, argv, text=None, timeout=8):
+        env = dict(os.environ, LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8")
+        try:
+            done = subprocess.run(argv, input=text, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, encoding="utf-8",
+                                  errors="replace", timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            raise DeckError("맥이 응답하지 않습니다. 맥 화면에 권한 창이 떠 있는지 확인하세요")
+        except OSError as error:
+            raise DeckError("실행하지 못했습니다: %s" % error)
+        if done.returncode:
+            message = done.stderr.strip()
+            if "1002" in message or "assistive" in message:
+                message = "맥 설정 > 개인정보 보호 및 보안 > 손쉬운 사용에서 터미널을 켜 주세요"
+            elif "-1743" in message:
+                message = "맥 설정 > 개인정보 보호 및 보안 > 자동화에서 터미널을 허용해 주세요"
+            raise DeckError(message[-200:] or "명령이 실패했습니다")
+        return done.stdout.strip()
+
+    def script(self, source):
+        return self.call(["osascript", "-e", source])
+
+    def perform(self, action):
+        kind, value = next(iter(action.items()))
+        if kind == "steps":
+            for step in value:
+                self.perform(step)
+            return
+        if kind == "wait":
+            time.sleep(value)
+            return
+        if self.demo:
+            print("[데모]", json.dumps(action, ensure_ascii=False), flush=True)
+            if kind == "mute":
+                self.muted = not self.muted
+            return
+        if kind == "app":
+            self.call(["open", "-a", value])
+        elif kind == "url":
+            self.call(["open", value])
+        elif kind == "keys":
+            self.script(key_script(value))
+        elif kind == "paste":
+            self.call(["pbcopy"], text=value)
+            self.script(key_script("cmd+v"))
+        elif kind == "music":
+            self.script(spotify(MUSIC[value]))
+        elif kind == "mute":
+            self.script("set volume output muted (not (output muted of (get volume settings)))")
+        elif kind == "run":
+            self.call(value, timeout=60)
+
+    def set_level(self, name, value):
+        with self.lock:
+            if self.demo:
+                self.levels[name] = value
+            elif name == "volume":
+                self.script("set volume output volume %d" % value)
+            elif name == "mic":
+                self.script("set volume input volume %d" % value)
+            else:
+                self.script(spotify("set sound volume to %d" % value))
+
+    def state(self):
+        if self.demo:
+            return dict(levels=dict(self.levels), muted=self.muted, front="Claude")
+        state = dict(levels=dict.fromkeys(KNOBS), muted=False, front=None)
+        try:
+            out = self.script("set v to get volume settings\n"
+                              "return ((output volume of v) as text) & \"|\" & "
+                              "((input volume of v) as text) & \"|\" & ((output muted of v) as text)")
+            volume, mic, muted = out.split("|")
+            # HDMI 모니터처럼 음량 조절이 안 되는 출력은 숫자 대신 missing value를 준다.
+            state["levels"]["volume"] = int(volume) if volume.isdigit() else None
+            state["levels"]["mic"] = int(mic) if mic.isdigit() else None
+            state["muted"] = muted == "true"
+        except (DeckError, ValueError):
+            pass
+        try:
+            music = self.script(spotify("return sound volume"))
+            state["levels"]["music"] = int(music) if music.isdigit() else None
+        except DeckError:
+            pass
+        try:
+            front = self.call(["lsappinfo", "front"])
+            info = self.call(["lsappinfo", "info", "-only", "bundlepath", front])
+            match = re.search(r"([^/\"]+)\.app\"?\s*$", info)
+            state["front"] = match.group(1) if match else None
+        except DeckError:
+            pass
+        return state
+
+
+class Deck:
+    """deck.json을 읽는다. 저장하면 바로 반영하고, 잘못 고치면 직전 내용을 유지한다."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.lock = threading.Lock()
+        self.raw = self.pages = self.error = None
+        self.rev = ""
+        self.load()
+        if self.pages is None:
+            raise SystemExit("deck.json 오류: " + self.error)
+
+    def load(self):
+        with self.lock:
+            try:
+                raw = self.path.read_bytes()
+                if raw == self.raw:
+                    return
+                self.raw = raw
+                pages = json.loads(raw.decode("utf-8"))["pages"]
+                if not isinstance(pages, list) or not pages:
+                    raise DeckError("pages가 비어 있습니다")
+                for page in pages:
+                    if not isinstance(page["name"], str) or len(page["keys"]) > 15:
+                        raise DeckError("페이지에는 이름과 버튼 15개 이하가 필요합니다")
+                    for key in page["keys"]:
+                        try:
+                            validate_action(key["action"])
+                        except DeckError as error:
+                            raise DeckError("%s: %s" % (key["label"], error))
+                        if not isinstance(key["label"], str):
+                            raise DeckError("label은 글자여야 합니다")
+                self.pages, self.error = pages, None
+                self.rev = hashlib.sha256(raw).hexdigest()[:12]
+            except DeckError as error:
+                self.error = str(error)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                self.error = "%s: %s" % (type(error).__name__, error)
+
+    def public(self):
+        return [dict(name=page["name"], keys=[
+            dict(label=k["label"], icon=k.get("icon", "dot"), color=k.get("color", "#8fa3b8"),
+                 app=k["action"].get("app"), mute="mute" in k["action"])
+            for k in page["keys"]]) for page in self.pages]
+
+
+class Auth:
+    def __init__(self, folder):
+        path = Path(folder) / "token"
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not path.exists():
+            with os.fdopen(os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+                f.write(secrets.token_urlsafe(32))
+        self.token = path.read_text().strip()
+        if not self.token:
+            raise SystemExit("빈 인증 파일입니다. 지우고 다시 실행하세요: %s" % path)
+        self.pin = "%06d" % secrets.randbelow(10 ** 6)
+        self.failures = 0
+        self.lock = threading.Lock()
+
+    def pair(self, pin):
+        with self.lock:
+            if self.failures >= MAX_PIN_FAILURES:
+                raise DeckError("번호를 여러 번 틀렸습니다. 맥에서 서버를 다시 켜 주세요")
+            if not hmac.compare_digest(str(pin).encode(), self.pin.encode()):
+                self.failures += 1
+                raise DeckError("번호가 맞지 않습니다")
+            self.failures = 0
+            return self.token
+
+    def ok(self, header):
+        return hmac.compare_digest((header or "").encode(), ("Bearer " + self.token).encode())
+
+
+def make_server(host, port, deck, mac, auth):
+    files = {"/": ("index.html", "text/html; charset=utf-8"),
+             "/icon.png": ("icon.png", "image/png")}
+
+    class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
+        def log_message(self, *args):
+            pass
+
+        def reply(self, status, body, kind="application/json; charset=utf-8"):
+            if not isinstance(body, bytes):
+                body = json.dumps(body, ensure_ascii=False).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path in files:
+                name, kind = files[self.path]
+                return self.reply(200, (HERE / name).read_bytes(), kind)
+            if self.path != "/api/state":
+                return self.reply(404, dict(error="없는 주소입니다"))
+            if not auth.ok(self.headers.get("Authorization")):
+                return self.reply(401, dict(error="연결이 필요합니다"))
+            deck.load()
+            self.reply(200, dict(mac.state(), pages=deck.public(), rev=deck.rev,
+                                 error=deck.error, demo=mac.demo))
+
+        def do_POST(self):
+            try:
+                size = int(self.headers.get("Content-Length", ""))
+                if not 0 < size <= MAX_BODY:
+                    raise ValueError
+                data = json.loads(self.rfile.read(size).decode("utf-8"))
+                if not isinstance(data, dict):
+                    raise ValueError
+            except ValueError:
+                self.close_connection = True
+                return self.reply(400, dict(error="잘못된 요청입니다"))
+            try:
+                if self.path == "/api/pair":
+                    return self.reply(200, dict(token=auth.pair(data.get("pin", ""))))
+                if not auth.ok(self.headers.get("Authorization")):
+                    return self.reply(401, dict(error="연결이 필요합니다"))
+                if self.path == "/api/press":
+                    deck.load()
+                    if data.get("rev") != deck.rev:
+                        return self.reply(409, dict(error="버튼 구성이 바뀌었습니다. 다시 눌러 주세요"))
+                    page, key = data.get("page"), data.get("key")
+                    if type(page) is not int or type(key) is not int or page < 0 or key < 0:
+                        raise DeckError("없는 버튼입니다")
+                    try:
+                        action = deck.pages[page]["keys"][key]["action"]
+                    except IndexError:
+                        raise DeckError("없는 버튼입니다")
+                    mac.perform(action)
+                elif self.path == "/api/level":
+                    name, value = data.get("name"), data.get("value")
+                    if name not in KNOBS or type(value) is not int or not 0 <= value <= 100:
+                        raise DeckError("잘못된 값입니다")
+                    mac.set_level(name, value)
+                else:
+                    return self.reply(404, dict(error="없는 주소입니다"))
+                self.reply(200, dict(ok=True))
+            except DeckError as error:
+                self.reply(422, dict(error=str(error)))
+
+    return ThreadingHTTPServer((host, port), Handler)
+
+
+def addresses(port):
+    names = []
+    try:
+        names.append(subprocess.run(["scutil", "--get", "LocalHostName"], stdout=subprocess.PIPE,
+                                    encoding="utf-8", timeout=3, check=True).stdout.strip() + ".local")
+    except (OSError, subprocess.SubprocessError):
+        pass
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(("192.0.2.1", 9))  # 실제로 보내지 않고 내 주소만 알아낸다
+            names.append(probe.getsockname()[0])
+        except OSError:
+            pass
+    return ["http://%s:%d" % (name, port) for name in names or ["localhost"]]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="아이패드 덱")
+    parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--host", default="0.0.0.0", help="특정 주소로만 열 때 지정")
+    parser.add_argument("--config", default=str(HERE / "deck.json"))
+    parser.add_argument("--demo", action="store_true", help="실행하지 않고 화면만 시험")
+    args = parser.parse_args()
+    demo = args.demo or sys.platform != "darwin"
+    auth = Auth(Path.home() / ".ipad-deck")
+    server = make_server(args.host, args.port, Deck(args.config), Mac(demo), auth)
+    print("\n아이패드 덱이 켜졌습니다." + (" (데모: 맥을 조종하지 않음)" if demo else ""))
+    print("아이패드 사파리에서 여세요:", "  또는  ".join(addresses(args.port)))
+    print("연결 번호:", auth.pin, "\n끄려면 Control+C\n", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
