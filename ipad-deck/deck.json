@@ -5,7 +5,7 @@
       "keys": [
         {"label": "Claude", "icon": "spark", "color": "#e88a63", "action": {"app": "Claude"}},
         {"label": "Chrome", "icon": "globe", "color": "#6aa7ff", "action": {"app": "Google Chrome"}},
-        {"label": "노션", "icon": "note", "color": "#e8e6df", "action": {"url": "https://www.notion.so"}},
+        {"label": "어사이드", "icon": "window", "color": "#e8e6df", "action": {"app": "Aside"}},
         {"label": "그록봇", "icon": "text", "color": "#a78bfa", "action": {"app": "Grok Bot"}},
         {"label": "미리 알림", "icon": "check", "color": "#ffb454", "action": {"app": "Reminders"}},
 
