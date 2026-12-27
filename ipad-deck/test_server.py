@@ -49,7 +49,9 @@ class DeckTest(unittest.TestCase):
             with e:
                 return e.code, json.load(e)
 
-    def press(self, page, key, **extra):
+    def press(self, label, **extra):
+        page, key = next((p, i) for p, g in enumerate(self.deck.public())
+                         for i, k in enumerate(g["keys"]) if k["label"] == label)
         body = dict(page=page, key=key, rev=self.deck.rev, **extra)
         return self.request("/api/press", body, self.auth.token)
 
@@ -66,14 +68,15 @@ class DeckTest(unittest.TestCase):
         self.assertEqual(self.request("/api/pair", {"pin": self.auth.pin})[0], 422)
 
     def test_press_runs_only_configured_action(self):
-        self.assertEqual(self.press(0, 0, action={"run": ["evil"]})[0], 200)
+        self.assertEqual(self.press("Claude", action={"run": ["evil"]})[0], 200)
         self.assertEqual(self.calls, [(["open", "-a", "Claude"], None)])
         for page, key in ((0, 99), (-1, 0), (True, 0), ("0", 0)):
-            self.assertEqual(self.press(page, key)[0], 422)
+            body = dict(page=page, key=key, rev=self.deck.rev)
+            self.assertEqual(self.request("/api/press", body, self.auth.token)[0], 422)
         self.assertEqual(len(self.calls), 1)
 
     def test_paste_uses_key_position(self):
-        self.press(1, 0)
+        self.press("Answer First")
         self.assertEqual(self.calls[0][0], ["pbcopy"])
         self.assertIn("key code 9 using {command down}", self.calls[1][0][2])
 
@@ -92,7 +95,7 @@ class DeckTest(unittest.TestCase):
 
     def test_music_key_goes_to_app_and_returns(self):
         current = self.fake_mac(opens=True)
-        self.assertEqual(self.press(1, 6)[0], 200)
+        self.assertEqual(self.press("Play / Pause")[0], 200)
         self.assertIn("key code 41", [c[0] for c in self.calls if c[0][0] == "osascript"][0][2])
         self.assertEqual(current[0], "/Applications/Notes.app")
         order = [c[0][-1] if "input_source" in c[0][1] else "key" for c in self.calls
@@ -101,7 +104,7 @@ class DeckTest(unittest.TestCase):
 
     def test_no_key_when_app_does_not_come_forward(self):
         self.fake_mac(opens=False)
-        self.assertEqual(self.press(1, 6)[0], 422)
+        self.assertEqual(self.press("Play / Pause")[0], 422)
         self.assertFalse([c for c in self.calls if c[0][0] == "osascript"])
 
     def test_app_icon(self):
