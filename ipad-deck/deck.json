@@ -21,7 +21,7 @@
           {"app": "Reminders"},
           {"app": "Claude"}
         ]}},
-        {"label": "화면 캡처", "icon": "crop", "color": "#7dd3fc", "action": {"keys": "ctrl+cmd+shift+4"}},
+        {"label": "터미널", "icon": "terminal", "color": "#9fe870", "action": {"app": "Terminal"}},
         {"label": "모든 창", "icon": "grid", "color": "#c4b5fd", "action": {"app": "Mission Control"}},
         {"label": "음소거", "icon": "mute", "color": "#ff7a7a", "action": {"mute": true}},
         {"label": "화면 잠금", "icon": "lock", "color": "#a8b3c2", "action": {"keys": "ctrl+cmd+q"}}
@@ -40,9 +40,7 @@
         {"label": "재생 · 정지", "icon": "play", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", ";"]}},
         {"label": "다음 곡", "icon": "next", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", "j"]}},
         {"label": "유튜브 뮤직", "icon": "music", "color": "#ff7a7a", "action": {"app": "YouTube Music"}},
-        {"label": "되돌리기", "icon": "undo", "color": "#ffb454", "action": {"keys": "cmd+z"}},
-
-        {"label": "터미널", "icon": "terminal", "color": "#9fe870", "action": {"app": "Terminal"}}
+        {"label": "되돌리기", "icon": "undo", "color": "#ffb454", "action": {"keys": "cmd+z"}}
       ]
     }
   ]
