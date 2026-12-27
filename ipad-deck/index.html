@@ -35,14 +35,10 @@ button{border:0;background:none;padding:0}
  box-shadow:0 1px 0 #ffffff1f,0 -1px 1px #000,inset 0 2px 4px #000}
 .cap{position:relative;display:block;width:100%;height:100%;border-radius:16%;overflow:hidden;background:#000;
  transition:transform .13s cubic-bezier(.2,1.4,.5,1),filter .13s}
-.lcd{position:absolute;inset:4%;border-radius:12%;overflow:hidden;background:#0b0c0e}
-.lcd:before{content:"";position:absolute;inset:0;background:var(--c)}
-.lcd:after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,#ffffff38,#fff0 45%,#00000073)}
-.app .lcd:before{opacity:.3}
-.app .lcd:after{background:radial-gradient(circle at 50% 38%,#ffffff1c,#0000 62%),linear-gradient(#0000 55%,#000000a6)}
-.art{position:absolute;z-index:1;left:0;right:0;top:12%;height:56%;display:grid;place-items:center}
-.art svg{width:46%;height:auto;filter:drop-shadow(0 2px 3px #0006)}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px #0009);-webkit-user-drag:none}
+.lcd{position:absolute;inset:4%;border-radius:12%;overflow:hidden;background:radial-gradient(circle at 50% 36%,#2a2d32,#131518 72%)}
+.art{position:absolute;z-index:1;left:0;right:0;top:3%;height:76%}
+.art svg,.art img{position:absolute;inset:0;margin:auto;height:100%;width:auto;aspect-ratio:1;color:#fff;fill:currentColor;filter:drop-shadow(0 3px 4px #0008);-webkit-user-drag:none}
+.tile{fill:var(--c)}
 .name{position:absolute;z-index:1;left:3%;right:3%;bottom:8%;text-align:center;font-size:clamp(9px,calc(var(--k)*.112),20px);font-weight:600;letter-spacing:-.01em;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000c}
 /* 볼록한 캡의 가장자리와 윗면 반사 */
@@ -52,7 +48,6 @@ button{border:0;background:none;padding:0}
 .key.down .cap{transform:scale(.955) translateY(1.5%);filter:brightness(.78);transition-duration:.03s}
 .key.on .lcd{box-shadow:0 0 0 2px #fff}
 .key.fail .lcd{box-shadow:0 0 0 3px #ff4d42}
-svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .slot{border-radius:17%;background:#0a0a0b;box-shadow:0 1px 0 #ffffff14,inset 0 2px 5px #000}
 .spare{display:none}
 /* 터치 스트립과 다이얼 */
@@ -113,32 +108,50 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 </form></section>
 <script>
 const $=id=>document.getElementById(id);
+// 기호: Phosphor Icons (MIT, Copyright (c) 2023 Phosphor Icons). 로고: gilbarbara/logos (CC0). 256 좌표계.
 const ICONS={
-spark:'<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
-globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',
-note:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>',
-gem:'<path d="m12 2 6 6-2 11-6 3-5-7 2-9zM12 2l-2 9 6 8M10 11l-5 4"/>',
-check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
-mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
-calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>',
-folder:'<path d="M3 6h6l2 3h10v11H3z"/>',
-download:'<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>',
-window:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/>',
-terminal:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/>',
-sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
-crop:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/>',
-grid:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="13" y="14" width="8" height="6" rx="1.5"/>',
-mute:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',
-lock:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
-text:'<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>',
-copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H4v13h4"/>',
-play:'<path d="M5 5v14l9-7zM17 5v14M21 5v14"/>',
-next:'<path d="M5 5v14l11-7zM19 5v14"/>',
-previous:'<path d="M19 5v14L8 12zM5 5v14"/>',
-music:'<circle cx="7" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M10 18V6l11-2v12"/>',
-undo:'<path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/>',
-x:'<path d="M5 4l14 16M19 4 5 20"/>',
-dot:'<circle cx="12" cy="12" r="5"/>'};
+spark:"<path fill=\"currentColor\" d=\"M208 144a15.78 15.78 0 0 1-10.42 14.94L146 178l-19 51.62a15.92 15.92 0 0 1-29.88 0L78 178l-51.62-19a15.92 15.92 0 0 1 0-29.88L78 110l19-51.62a15.92 15.92 0 0 1 29.88 0L146 110l51.62 19A15.78 15.78 0 0 1 208 144m-56-96h16v16a8 8 0 0 0 16 0V48h16a8 8 0 0 0 0-16h-16V16a8 8 0 0 0-16 0v16h-16a8 8 0 0 0 0 16m88 32h-8v-8a8 8 0 0 0-16 0v8h-8a8 8 0 0 0 0 16h8v8a8 8 0 0 0 16 0v-8h8a8 8 0 0 0 0-16\"/>",
+globe:"<path fill=\"currentColor\" d=\"M128 20a108 108 0 1 0 108 108A108.12 108.12 0 0 0 128 20m0 187a113.4 113.4 0 0 1-20.39-35h40.82a117 117 0 0 1-10 20.77A108.6 108.6 0 0 1 128 207m-26.49-59a135.4 135.4 0 0 1 0-40h53a135.4 135.4 0 0 1 0 40ZM44 128a83.5 83.5 0 0 1 2.43-20h30.82a160.6 160.6 0 0 0 0 40H46.43A83.5 83.5 0 0 1 44 128m84-79a113.4 113.4 0 0 1 20.39 35h-40.8a117 117 0 0 1 10-20.77A108.6 108.6 0 0 1 128 49m50.73 59h30.82a83.5 83.5 0 0 1 0 40h-30.8a160.6 160.6 0 0 0 0-40Zm20.77-24h-25.79a140.8 140.8 0 0 0-15.5-34.36A84.5 84.5 0 0 1 199.52 84ZM97.79 49.64A140.8 140.8 0 0 0 82.29 84H56.48a84.5 84.5 0 0 1 41.31-34.36M56.48 172h25.81a140.8 140.8 0 0 0 15.5 34.36A84.5 84.5 0 0 1 56.48 172m101.73 34.36a140.8 140.8 0 0 0 15.5-34.36h25.81a84.5 84.5 0 0 1-41.31 34.36\"/>",
+note:"<path fill=\"currentColor\" d=\"M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h108.69a15.92 15.92 0 0 0 11.31-4.69L219.31 168a15.92 15.92 0 0 0 4.69-11.31V48a16 16 0 0 0-16-16M96 88h64a8 8 0 0 1 0 16H96a8 8 0 0 1 0-16m32 80H96a8 8 0 0 1 0-16h32a8 8 0 0 1 0 16m-32-32a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16Zm64 68.69V160h44.7Z\"/>",
+gem:"<path fill=\"currentColor\" d=\"M240 128a15.85 15.85 0 0 1-4.67 11.28l-96.05 96.06a16 16 0 0 1-22.56 0l-96-96.06a16 16 0 0 1 0-22.56l96.05-96.06a16 16 0 0 1 22.56 0l96.05 96.06A15.85 15.85 0 0 1 240 128\"/>",
+check:"<path fill=\"currentColor\" d=\"M225.86 102.82c-3.77-3.94-7.67-8-9.14-11.57c-1.36-3.27-1.44-8.69-1.52-13.94c-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52c-3.56-1.47-7.63-5.37-11.57-9.14C146.28 23.51 138.44 16 128 16s-18.27 7.51-25.18 14.14c-3.94 3.77-8 7.67-11.57 9.14c-3.25 1.36-8.69 1.44-13.94 1.52c-9.76.15-20.82.31-28.51 8s-7.8 18.75-8 28.51c-.08 5.25-.16 10.67-1.52 13.94c-1.47 3.56-5.37 7.63-9.14 11.57C23.51 109.72 16 117.56 16 128s7.51 18.27 14.14 25.18c3.77 3.94 7.67 8 9.14 11.57c1.36 3.27 1.44 8.69 1.52 13.94c.15 9.76.31 20.82 8 28.51s18.75 7.85 28.51 8c5.25.08 10.67.16 13.94 1.52c3.56 1.47 7.63 5.37 11.57 9.14c6.9 6.63 14.74 14.14 25.18 14.14s18.27-7.51 25.18-14.14c3.94-3.77 8-7.67 11.57-9.14c3.27-1.36 8.69-1.44 13.94-1.52c9.76-.15 20.82-.31 28.51-8s7.85-18.75 8-28.51c.08-5.25.16-10.67 1.52-13.94c1.47-3.56 5.37-7.63 9.14-11.57c6.63-6.9 14.14-14.74 14.14-25.18s-7.51-18.27-14.14-25.18m-52.2 6.84l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32\"/>",
+mail:"<path fill=\"currentColor\" d=\"M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8m-8 144H40V74.19l82.59 75.71a8 8 0 0 0 10.82 0L216 74.19z\"/>",
+calendar:"<path fill=\"currentColor\" d=\"M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m0 48H48V48h24v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24Z\"/>",
+folder:"<path fill=\"currentColor\" d=\"M232 88v112.89A15.13 15.13 0 0 1 216.89 216H40a16 16 0 0 1-16-16V64a16 16 0 0 1 16-16h53.33a16.12 16.12 0 0 1 9.6 3.2L130.67 72H216a16 16 0 0 1 16 16\"/>",
+download:"<path fill=\"currentColor\" d=\"M228 144v64a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12v-64a12 12 0 0 1 24 0v52h152v-52a12 12 0 0 1 24 0m-108.49 8.49a12 12 0 0 0 17 0l40-40a12 12 0 0 0-17-17L140 115V32a12 12 0 0 0-24 0v83L96.49 95.51a12 12 0 0 0-17 17Z\"/>",
+window:"<path fill=\"currentColor\" d=\"M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16M68 96a12 12 0 1 1 12-12a12 12 0 0 1-12 12m40 0a12 12 0 1 1 12-12a12 12 0 0 1-12 12\"/>",
+terminal:"<path fill=\"currentColor\" d=\"M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-91 94.25l-40 32a8 8 0 1 1-10-12.5L107.19 128L75 102.25a8 8 0 1 1 10-12.5l40 32a8 8 0 0 1 0 12.5M176 168h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16\"/>",
+sun:"<path fill=\"currentColor\" d=\"M120 40V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m8 24a64 64 0 1 0 64 64a64.07 64.07 0 0 0-64-64m-69.66 5.66a8 8 0 0 0 11.32-11.32l-16-16a8 8 0 0 0-11.32 11.32Zm0 116.68l-16 16a8 8 0 0 0 11.32 11.32l16-16a8 8 0 0 0-11.32-11.32M192 72a8 8 0 0 0 5.66-2.34l16-16a8 8 0 0 0-11.32-11.32l-16 16A8 8 0 0 0 192 72m5.66 114.34a8 8 0 0 0-11.32 11.32l16 16a8 8 0 0 0 11.32-11.32ZM48 128a8 8 0 0 0-8-8H16a8 8 0 0 0 0 16h24a8 8 0 0 0 8-8m80 80a8 8 0 0 0-8 8v24a8 8 0 0 0 16 0v-24a8 8 0 0 0-8-8m112-88h-24a8 8 0 0 0 0 16h24a8 8 0 0 0 0-16\"/>",
+crop:"<path fill=\"currentColor\" d=\"M244 192a12 12 0 0 1-12 12h-28v28a12 12 0 0 1-24 0v-28H64a12 12 0 0 1-12-12V76H24a12 12 0 0 1 0-24h28V24a12 12 0 0 1 24 0v156h156a12 12 0 0 1 12 12M104 76h76v76a12 12 0 0 0 24 0V64a12 12 0 0 0-12-12h-88a12 12 0 0 0 0 24\"/>",
+grid:"<path fill=\"currentColor\" d=\"M120 56v48a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h48a16 16 0 0 1 16 16m80-16h-48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-96 96H56a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16m96 0h-48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16\"/>",
+mute:"<path fill=\"currentColor\" d=\"M221.92 210.62a8 8 0 1 1-11.84 10.76L168 175.09v48.6a8.29 8.29 0 0 1-3.91 7.18a8 8 0 0 1-9-.56L85.25 176H40a16 16 0 0 1-16-16V96a16 16 0 0 1 16-16h41.55L50.08 45.38a8 8 0 0 1 11.84-10.76ZM200.53 160a8.17 8.17 0 0 0 7.47-8.25v-47.48a8.17 8.17 0 0 0-7.47-8.27a8 8 0 0 0-8.53 8v48a8 8 0 0 0 8.53 8M161 119.87a4 4 0 0 0 7-2.7V32.24a8.25 8.25 0 0 0-2.88-6.39a8 8 0 0 0-10-.16l-43.29 33.64a4 4 0 0 0-.5 5.85ZM231.47 80a8.17 8.17 0 0 0-7.47 8.27v79.46a8.17 8.17 0 0 0 7.47 8.25a8 8 0 0 0 8.53-8V88a8 8 0 0 0-8.53-8\"/>",
+lock:"<path fill=\"currentColor\" d=\"M208 80h-32V56a48 48 0 0 0-96 0v24H48a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V96a16 16 0 0 0-16-16M96 56a32 32 0 0 1 64 0v24H96Z\"/>",
+text:"<path fill=\"currentColor\" d=\"M216 40H40a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h60.43l13.68 23.94a16 16 0 0 0 27.78 0L155.57 200H216a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-56 104H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16\"/>",
+target:"<path fill=\"currentColor\" d=\"M229.26 90.4a108 108 0 0 1-177.63 114A108 108 0 0 1 195.41 43.63l20.1-20.11a12 12 0 0 1 17 17l-96 96a12 12 0 1 1-17-17l24-24a36 36 0 1 0 19.76 39.65a12 12 0 0 1 23.53 4.74a60 60 0 1 1-25.73-62l17.23-17.17a84 84 0 1 0 28.46 38a12 12 0 1 1 22.5-8.35Z\"/>",
+plain:"<path fill=\"currentColor\" d=\"M90.86 50.89a12 12 0 0 0-21.72 0l-64 136a12 12 0 0 0 21.71 10.22L42.44 164h75.12l15.58 33.11a12 12 0 0 0 21.72-10.22ZM53.74 140L80 84.18L106.27 140ZM200 84c-13.85 0-24.77 3.86-32.45 11.48a12 12 0 1 0 16.9 17c3-3 8.26-4.52 15.55-4.52c11 0 20 7.18 20 16v4.39a47.3 47.3 0 0 0-20-4.35c-24.26 0-44 17.94-44 40s19.74 40 44 40a47.2 47.2 0 0 0 22-5.38a12 12 0 0 0 22-6.62v-68c0-22.06-19.74-40-44-40m0 96c-11 0-20-7.18-20-16s9-16 20-16s20 7.18 20 16s-9 16-20 16\"/>",
+copy:"<path fill=\"currentColor\" d=\"M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8m-8 128h-32V88a8 8 0 0 0-8-8H96V48h112Z\"/>",
+paste:"<path fill=\"currentColor\" d=\"M200 32h-36.26a47.92 47.92 0 0 0-71.48 0H56a16 16 0 0 0-16 16v168a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m-72 0a32 32 0 0 1 32 32H96a32 32 0 0 1 32-32m32 128H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16\"/>",
+play:"<path fill=\"currentColor\" d=\"M184 64v128a8 8 0 0 1-16 0V64a8 8 0 0 1 16 0m40-8a8 8 0 0 0-8 8v128a8 8 0 0 0 16 0V64a8 8 0 0 0-8-8m-87.33 58.66L48.48 58.51A15.91 15.91 0 0 0 24 71.85v112.3A15.83 15.83 0 0 0 32.23 198a15.95 15.95 0 0 0 16.25-.53l88.19-56.15a15.8 15.8 0 0 0 0-26.68Z\"/>",
+next:"<path fill=\"currentColor\" d=\"M208 40v176a8 8 0 0 1-16 0v-69.23L72.43 221.55A15.95 15.95 0 0 1 48 208.12V47.88a15.95 15.95 0 0 1 24.43-13.43L192 109.23V40a8 8 0 0 1 16 0\"/>",
+previous:"<path fill=\"currentColor\" d=\"M208 47.88v160.24a16 16 0 0 1-24.43 13.43L64 146.77V216a8 8 0 0 1-16 0V40a8 8 0 0 1 16 0v69.23l119.57-74.78A15.95 15.95 0 0 1 208 47.88\"/>",
+music:"<path fill=\"currentColor\" d=\"M212.92 17.71a7.89 7.89 0 0 0-6.86-1.46l-128 32A8 8 0 0 0 72 56v110.1A36 36 0 1 0 88 196v-93.75l112-28v59.85a36 36 0 1 0 16 29.9V24a8 8 0 0 0-3.08-6.29\"/>",
+undo:"<path fill=\"currentColor\" d=\"M236 144a68.07 68.07 0 0 1-68 68H80a12 12 0 0 1 0-24h88a44 44 0 0 0 0-88H61l27.52 27.51a12 12 0 0 1-17 17l-48-48a12 12 0 0 1 0-17l48-48a12 12 0 1 1 17 17L61 76h107a68.08 68.08 0 0 1 68 68\"/>",
+dot:"<path fill=\"currentColor\" d=\"M232 128A104 104 0 1 1 128 24a104.13 104.13 0 0 1 104 104\"/>"};
+// 공식 로고는 색을 바꾸지 않는다. [타일 색, 그림]
+const LOGOS={
+gcal:["#ffffff","<g transform=\"translate(8.8 0.0) scale(0.9309)\"><defs><linearGradient id=\"googlecalendarAUTqNcwQ\" x1=\"83\" x2=\"83\" y1=\"76\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#4fa0ff\"/><stop offset=\"1\" stop-color=\"#3186ff\"/></linearGradient><linearGradient id=\"googlecalendarMJemac7b\" x1=\"89.06\" x2=\"89.06\" y1=\"21.75\" y2=\"96.39\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#a9a8ff\"/><stop offset=\".8\" stop-color=\"#3c90ff\"/></linearGradient><filter id=\"googlecalendarGQyK4bRj\" width=\"152\" height=\"112\" x=\"20\" y=\"-4\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_37330_7673\" stdDeviation=\"6\"/></filter></defs><mask id=\"googlecalendarcTVVObIw\" width=\"154\" height=\"152\" x=\"19\" y=\"20\" maskUnits=\"userSpaceOnUse\" style=\"mask-type:alpha\"><path fill=\"#3c90ff\" d=\"M19.867 49.392C17.818 33.82 29.94 20 45.645 20h100.71c15.706 0 27.827 13.82 25.778 29.392L166 96l6.133 46.608C174.182 158.18 162.061 172 146.355 172H45.645c-15.706 0-27.827-13.82-25.778-29.392L26 96z\"/></mask><mask id=\"googlecalendarBwV4Xb4k\" width=\"154\" height=\"152\" x=\"19\" y=\"20\" maskUnits=\"userSpaceOnUse\" style=\"mask-type:alpha\"><path fill=\"#3186ff\" d=\"M19.867 49.392C17.818 33.82 29.94 20 45.645 20h100.71c15.706 0 27.827 13.82 25.778 29.392L166 96l6.133 46.608C174.182 158.18 162.061 172 146.355 172H45.645c-15.706 0-27.827-13.82-25.778-29.392L26 96z\"/></mask><path fill=\"#bbe2ff\" d=\"M20.824 48.078c0-26.641 21.596-48.239 48.238-48.239h117.917c26.641 0 48.238 21.598 48.238 48.239v50.918c0 26.641-21.597 48.239-48.238 48.239H69.062c-26.642 0-48.238-21.598-48.238-48.239z\"/><path fill=\"#3c90ff\" d=\"M.502 69.169c-3.432-26.082 16.871-49.23 43.177-49.23h168.683c26.306 0 46.609 23.148 43.178 49.23l-10.273 78.066l10.273 78.066c3.431 26.082-16.872 49.23-43.178 49.23H43.679c-26.307 0-46.609-23.148-43.177-49.23l10.272-78.066z\"/><g mask=\"url(#googlecalendarcTVVObIw)\" transform=\"translate(-32.775 -13.56)scale(1.67495)\"><path fill=\"url(#googlecalendarAUTqNcwQ)\" d=\"M0 0h166v76H0z\" transform=\"matrix(1 0 0 -1 13 172)\"/></g><g mask=\"url(#googlecalendarBwV4Xb4k)\" transform=\"translate(-32.775 -13.56)scale(1.67495)\"><path fill=\"url(#googlecalendarMJemac7b)\" d=\"M32 27.2C32 16.596 40.596 8 51.2 8h89.6c10.604 0 19.2 8.596 19.2 19.2V96H32z\" filter=\"url(#googlecalendarGQyK4bRj)\"/></g><path fill=\"#fff\" d=\"M93.438 209.77q-10.521 0-18.051-3.421q-7.528-3.422-12.746-9.153q-5.133-5.82-7.273-11.379q-2.137-5.558-1.711-6.758a3.47 3.47 0 0 1 1.711-1.882l9.497-3.765q1.196-.598 2.395-.17q1.196.34 2.822 3.935q1.714 3.592 4.79 7.613a24 24 0 0 0 7.529 6.245q4.368 2.226 10.779 2.225q10.351 0 16.426-5.99q6.16-5.986 6.16-15.226q0-10.01-6.503-15.4q-6.5-5.476-17.195-5.476h-8.981a3.17 3.17 0 0 1-2.225-.853q-.853-.94-.855-2.139v-9.153q0-1.284.854-2.14a3.06 3.06 0 0 1 2.226-.94h7.783q9.583 0 15.4-5.22q5.817-5.218 5.816-13.517q.002-8.21-5.218-13.258t-14.371-5.049q-5.135.001-8.898 1.712a19.3 19.3 0 0 0-6.502 4.791a38.3 38.3 0 0 0-4.705 6.33q-1.964 3.252-3.165 3.593q-1.195.256-2.31-.426l-8.983-4.364q-1.11-.599-1.454-1.882q-.342-1.284 2.055-5.989q2.48-4.788 7.526-9.752a35.2 35.2 0 0 1 11.807-7.7q6.758-2.74 15.741-2.738q16.681.001 26.434 8.81q9.752 8.73 9.753 23.099q0 9.926-4.79 17.196q-4.706 7.27-13.347 10.268v.341q10.438 3.08 16.425 11.291c4.05 5.421 6.075 11.891 6.074 19.419q0 16.17-11.293 26.522q-11.29 10.35-29.429 10.35zm85.841-1.967q-1.452 0-2.567-1.112a3.78 3.78 0 0 1-1.026-2.652v-95.131l-19.249 13.859q-1.026.77-2.396.514a3.3 3.3 0 0 1-2.052-1.283l-5.561-7.871a3.32 3.32 0 0 1-.6-2.397q.258-1.365 1.369-2.136l34.133-24.382q.43-.343.942-.514q.515-.256 1.197-.256h7.188q1.455.001 2.31 1.027q.941.94.941 2.396v116.174q0 1.542-1.112 2.652a3.35 3.35 0 0 1-2.568 1.112z\"/></g>"],
+gdrive:["#ffffff","<g transform=\"translate(0.0 9.0) scale(1.0000)\"><defs><linearGradient id=\"googledrivejzk6ueva\" x1=\"86.924%\" x2=\"7.63%\" y1=\"94.294%\" y2=\"45.952%\"><stop offset=\"9%\" stop-color=\"#ffe921\"/><stop offset=\"100%\" stop-color=\"#fec700\"/></linearGradient><linearGradient id=\"googledriveb0f7AcFJ\" x1=\"99.538%\" x2=\"23.437%\" y1=\"93.901%\" y2=\"54.033%\"><stop offset=\"15%\" stop-color=\"#a9a8ff\"/><stop offset=\"33%\" stop-color=\"#6d97ff\"/><stop offset=\"48%\" stop-color=\"#3186ff\"/></linearGradient><linearGradient id=\"googledrivexMwz6dYk\" x1=\"87.128%\" x2=\"-.639%\" y1=\"51.518%\" y2=\"93.078%\"><stop offset=\"55%\" stop-color=\"#0ebc5f\"/><stop offset=\"85%\" stop-color=\"#78c9ff\"/></linearGradient><path id=\"googledriveAiIt3btS\" d=\"M77.303 29.27c22.531-39.026 78.863-39.027 101.394 0l69.373 120.158c22.531 39.027-5.633 87.81-50.698 87.81H58.628c-45.065 0-73.23-48.783-50.698-87.81z\"/></defs><mask id=\"googledrive6FLXsceq\" fill=\"#fff\"><use href=\"#googledriveAiIt3btS\"/></mask><g mask=\"url(#googledrive6FLXsceq)\"><path fill=\"url(#googledrivejzk6ueva)\" d=\"M341.719 295.937H200.166l-29.293-50.735l70.777-122.589z\" transform=\"translate(-42.87 -58.67)\"/><path fill=\"url(#googledriveb0f7AcFJ)\" d=\"m0 295.916l100.069-173.325v.003l-29.282 50.723h58.57l70.783 122.596l-200.138.001z\" transform=\"translate(-42.87 -58.67)\"/><path fill=\"url(#googledrivexMwz6dYk)\" d=\"m170.881 0l70.781 122.6l-29.286 50.726H70.812z\" transform=\"translate(-42.87 -58.67)\"/></g></g>"],
+x:["#000000","<g transform=\"translate(2.5 0.0) scale(1.0000)\"><path d=\"M149.079 108.399L242.33 0h-22.098l-80.97 94.12L74.59 0H0l97.796 142.328L0 256h22.1l85.507-99.395L175.905 256h74.59L149.073 108.399zM118.81 143.58l-9.909-14.172l-78.84-112.773h33.943l63.625 91.011l9.909 14.173l82.705 118.3H186.3l-67.49-96.533z\"/></g>"]};
+// 맥 아이콘 규격: 200 안에 160짜리 둥근 사각 타일. 모든 키가 이 크기를 쓴다.
+let tiles=0;
+function tile(k){
+  const logo=Object.hasOwn(LOGOS,k.icon)&&LOGOS[k.icon],id='t'+tiles++;
+  const art=logo?logo[1]:Object.hasOwn(ICONS,k.icon)?ICONS[k.icon]:ICONS.dot,size=k.icon==='x'?.36:logo?.46:.39;
+  return '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-opacity=".16"/></linearGradient></defs>'+
+    '<rect class="tile" x="20" y="20" width="160" height="160" rx="36"/>'+(logo?'':'<rect x="20" y="20" width="160" height="160" rx="36" fill="url(#'+id+')"/>')+
+    '<rect x="20.75" y="20.75" width="158.5" height="158.5" rx="35.5" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>'+
+    '<g transform="translate('+(100-128*size)+' '+(100-128*size)+') scale('+size+')">'+art+'</g></svg>';
+}
 const KNOBS=[['volume','Volume','#4da3ff'],['music','Spotify','#1ed760'],['mic','Mic','#ffb340']];
 let token=null;try{token=localStorage.getItem('deckToken')}catch{}
 let page=0,state=null,messageUntil=0;
@@ -160,9 +173,26 @@ function showPair(){token=null;$('deck').hidden=true;$('pair').hidden=false}
 
 const appIcons=new Map();
 function appIcon(app){
-  if(!appIcons.has(app))appIcons.set(app,request('/api/icon/'+encodeURIComponent(app)).then(b=>URL.createObjectURL(b),e=>{
+  if(!appIcons.has(app))appIcons.set(app,request('/api/icon/'+encodeURIComponent(app)).then(loadImage).then(fitTile).catch(e=>{
     if(e.status!==404)appIcons.delete(app);return null}));
   return appIcons.get(app);
+}
+async function loadImage(blob){
+  const img=new Image(),url=URL.createObjectURL(blob);img.src=url;
+  try{await img.decode();return img}finally{URL.revokeObjectURL(url)}
+}
+// 앱마다 다른 모양(각진 사각형, 동그라미)을 같은 타일에 맞춘다. 이미 규격대로면 그대로 쓴다.
+function fitTile(img){
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),n=c.width=c.height=256,m=n*.1,t=n*.8;
+  g.drawImage(img,0,0,n,n);
+  const solid=(x,y)=>g.getImageData(n*x|0,n*y|0,1,1).data[3]>200;
+  const full=solid(.02,.02)&&solid(.97,.97),tiled=solid(.13,.5)&&solid(.87,.5)&&solid(.5,.13)&&solid(.5,.87);
+  if(full||!tiled){
+    g.clearRect(0,0,n,n);g.save();g.beginPath();g.roundRect(m,m,t,t,t*.225);g.clip();
+    if(full)g.drawImage(img,m,m,t,t);else{g.fillStyle='#fff';g.fillRect(m,m,t,t);g.drawImage(img,0,0,n,n)}
+    g.restore();
+  }
+  return c.toDataURL();
 }
 function draw(){
   page=Math.min(page,state.pages.length-1);
@@ -172,11 +202,10 @@ function draw(){
   $('keys').replaceChildren(...Array.from({length:16},(_,i)=>{
     const k=keys[i];
     if(!k){const s=document.createElement('div');s.className=i===15?'slot spare':'slot';return s}
-    const b=document.createElement('button');b.className='key';b.style.setProperty('--c',k.color);
-    b.innerHTML='<span class="cap"><span class="lcd"><span class="art"><svg viewBox="0 0 24 24" aria-hidden="true">'+(Object.hasOwn(ICONS,k.icon)?ICONS[k.icon]:ICONS.dot)+'</svg></span><span class="name"></span></span><span class="gloss"></span></span>';
+    const b=document.createElement('button');b.className='key';b.style.setProperty('--c',Object.hasOwn(LOGOS,k.icon)?LOGOS[k.icon][0]:k.color);
+    b.innerHTML='<span class="cap"><span class="lcd"><span class="art">'+tile(k)+'</span><span class="name"></span></span><span class="gloss"></span></span>';
     b.querySelector('.name').textContent=k.label;
-    if(k.app)appIcon(k.app).then(url=>{if(!url)return;const img=new Image();img.alt='';img.draggable=false;img.src=url;
-      b.querySelector('.art').replaceChildren(img);b.classList.add('app')});
+    if(k.app)appIcon(k.app).then(icon=>{if(icon)b.querySelector('.art').replaceChildren(Object.assign(new Image(),{src:icon,alt:'',draggable:false}))});
     b.onpointerdown=()=>b.classList.add('down');
     b.onpointerup=b.onpointerleave=b.onpointercancel=()=>b.classList.remove('down');
     b.onclick=async()=>{
