@@ -8,6 +8,13 @@ from pathlib import Path
 
 import server
 
+# 실제 맥(lsappinfo)에서 나온 출력 형식
+MAC_INFO = """[ NULL ]  ASN:0x0-0x1a37a36:
+    bundleID=[ NULL ]
+    bundle path="%s"
+    executable path="%s/Contents/MacOS/app_mode_loader"
+"""
+
 
 class DeckTest(unittest.TestCase):
     def setUp(self):
@@ -69,9 +76,36 @@ class DeckTest(unittest.TestCase):
         self.assertEqual(self.calls[0][0], ["pbcopy"])
         self.assertIn("key code 9 using {command down}", self.calls[1][0][2])
 
-    def test_music_sends_media_key(self):
-        self.press(1, 6)
-        self.assertEqual(self.calls[0][0][:3], ["osascript", "-l", "JavaScript"])
+    def fake_mac(self, opens):
+        current = ["/Applications/Notes.app"]
+
+        def call(argv, text=None, timeout=8):
+            self.calls.append((argv, text))
+            if argv[0] == "open" and opens:
+                current[0] = "/x/YouTube Music.app" if argv[1] == "-a" else argv[1]
+            return MAC_INFO % (current[0], current[0]) if argv[1:2] == ["info"] else ""
+        self.mac.call = call
+        return current
+
+    def test_music_key_goes_to_app_and_returns(self):
+        current = self.fake_mac(opens=True)
+        self.assertEqual(self.press(1, 6)[0], 200)
+        self.assertIn("key code 41", [c[0] for c in self.calls if c[0][0] == "osascript"][0][2])
+        self.assertEqual(current[0], "/Applications/Notes.app")
+
+    def test_no_key_when_app_does_not_come_forward(self):
+        self.fake_mac(opens=False)
+        self.assertEqual(self.press(1, 6)[0], 422)
+        self.assertFalse([c for c in self.calls if c[0][0] == "osascript"])
+
+    def test_folder(self):
+        self.mac.perform({"folder": self.dir.name})
+        self.assertEqual(self.calls, [(["open", self.dir.name], None)])
+        with self.assertRaises(server.DeckError):
+            self.mac.perform({"folder": self.dir.name + "/none"})
+
+    def test_media_key(self):
+        self.mac.perform({"music": "playpause"})
         self.assertIn("(16 << 16)", self.calls[0][0][4])
 
     def test_levels(self):

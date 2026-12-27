@@ -29,10 +29,12 @@
 | 동작 | 예 |
 |---|---|
 | 앱 열기 | `{"app": "Notes"}` |
+| 폴더 열기 | `{"folder": "~/Downloads"}` |
 | 웹사이트 | `{"url": "https://www.notion.so"}` |
 | 단축키 | `{"keys": "cmd+shift+4"}` (`cmd` `shift` `alt` `ctrl`) |
 | 문구 붙여넣기 | `{"paste": "안녕하세요"}` (맥 클립보드 내용이 이 문구로 바뀜) |
-| 재생·정지, 곡 넘기기 | `{"music": "playpause"}` (`next`, `previous`). 유튜브 뮤직, Spotify 등 재생 중인 앱에 적용 |
+| 재생·정지, 곡 넘기기 | `{"music": "playpause"}` (`next`, `previous`). 맥 키보드의 재생 키가 통하는 앱에만 적용 |
+| 특정 앱에 단축키 | `{"appkeys": ["YouTube Music", ";"]}` (앱을 잠깐 앞으로 꺼냈다가 쓰던 앱으로 돌아옴) |
 | 음소거 | `{"mute": true}` |
 | 명령 실행 | `{"run": ["/usr/bin/say", "안녕"]}` |
 | 여러 동작 | `{"steps": [{"app": "Notes"}, {"wait": 1}, {"keys": "cmd+n"}]}` |

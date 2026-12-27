@@ -13,7 +13,7 @@
         {"label": "캘린더", "icon": "calendar", "color": "#ff7a7a", "action": {"url": "https://calendar.google.com"}},
         {"label": "드라이브", "icon": "folder", "color": "#ffd166", "action": {"url": "https://drive.google.com"}},
         {"label": "Finder", "icon": "window", "color": "#6aa7ff", "action": {"app": "Finder"}},
-        {"label": "터미널", "icon": "terminal", "color": "#9fe870", "action": {"app": "Terminal"}},
+        {"label": "다운로드", "icon": "download", "color": "#9fe870", "action": {"folder": "~/Downloads"}},
 
         {"label": "아침 시작", "icon": "sun", "color": "#ffb454", "action": {"steps": [
           {"url": "https://mail.worksmobile.com"},
@@ -36,11 +36,13 @@
         {"label": "복사", "icon": "copy", "color": "#a8b3c2", "action": {"keys": "cmd+c"}},
         {"label": "붙여넣기", "icon": "note", "color": "#a8b3c2", "action": {"keys": "cmd+v"}},
 
-        {"label": "이전 곡", "icon": "previous", "color": "#4ade80", "action": {"music": "previous"}},
-        {"label": "재생 · 정지", "icon": "play", "color": "#4ade80", "action": {"music": "playpause"}},
-        {"label": "다음 곡", "icon": "next", "color": "#4ade80", "action": {"music": "next"}},
+        {"label": "이전 곡", "icon": "previous", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", "k"]}},
+        {"label": "재생 · 정지", "icon": "play", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", ";"]}},
+        {"label": "다음 곡", "icon": "next", "color": "#4ade80", "action": {"appkeys": ["YouTube Music", "j"]}},
         {"label": "유튜브 뮤직", "icon": "music", "color": "#ff7a7a", "action": {"app": "YouTube Music"}},
-        {"label": "되돌리기", "icon": "undo", "color": "#ffb454", "action": {"keys": "cmd+z"}}
+        {"label": "되돌리기", "icon": "undo", "color": "#ffb454", "action": {"keys": "cmd+z"}},
+
+        {"label": "터미널", "icon": "terminal", "color": "#9fe870", "action": {"app": "Terminal"}}
       ]
     }
   ]

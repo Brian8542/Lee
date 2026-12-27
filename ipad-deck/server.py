@@ -80,10 +80,14 @@ def validate_action(action):
     elif kind == "run":
         if not isinstance(value, list) or not value or not all(isinstance(v, str) for v in value):
             raise DeckError('run은 ["명령", "인자"] 형태여야 합니다')
+    elif kind == "appkeys":
+        if not isinstance(value, list) or len(value) != 2 or not all(isinstance(v, str) and v for v in value):
+            raise DeckError('appkeys는 ["앱 이름", "단축키"] 형태여야 합니다')
+        key_script(value[1])
     elif kind == "wait":
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 10:
             raise DeckError("wait는 0~10초여야 합니다")
-    elif kind in ("app", "url", "keys", "paste", "music"):
+    elif kind in ("app", "folder", "url", "keys", "paste", "music"):
         if not isinstance(value, str) or not value:
             raise DeckError(kind + " 값이 비어 있습니다")
         if kind == "keys":
@@ -128,6 +132,30 @@ class Mac:
     def script(self, source):
         return self.call(["osascript", "-e", source])
 
+    def front(self):
+        """맨 앞 앱의 경로. 알 수 없으면 None."""
+        asn = self.call(["lsappinfo", "front"])
+        info = self.call(["lsappinfo", "info", "-only", "bundlepath", asn])
+        match = re.search(r'"(/[^"\n]+\.app)/?"', info)
+        return match.group(1) if match else None
+
+    def keys_to_app(self, app, combo):
+        """앱을 잠깐 앞으로 꺼내 단축키를 누르고, 쓰던 앱으로 돌아온다."""
+        with self.lock:
+            before = self.front()
+            self.call(["open", "-a", app])
+            deadline = time.monotonic() + 4
+            while Path(self.front() or "").stem != app:
+                # 앱이 앞에 없으면 엉뚱한 앱에 키가 들어가므로 보내지 않는다.
+                if time.monotonic() > deadline:
+                    raise DeckError(app + " 창을 앞으로 꺼내지 못했습니다")
+                time.sleep(0.05)
+            time.sleep(0.2)
+            self.script(key_script(combo))
+            if before and Path(before).stem != app:
+                time.sleep(0.2)
+                self.call(["open", before])
+
     def perform(self, action):
         kind, value = next(iter(action.items()))
         if kind == "steps":
@@ -144,6 +172,11 @@ class Mac:
             return
         if kind == "app":
             self.call(["open", "-a", value])
+        elif kind == "folder":
+            path = Path(value).expanduser()
+            if not path.is_dir():
+                raise DeckError("폴더가 없습니다: " + value)
+            self.call(["open", str(path)])
         elif kind == "url":
             self.call(["open", value])
         elif kind == "keys":
@@ -153,6 +186,8 @@ class Mac:
             self.script(key_script("cmd+v"))
         elif kind == "music":
             self.call(["osascript", "-l", "JavaScript", "-e", media_script(value)])
+        elif kind == "appkeys":
+            self.keys_to_app(*value)
         elif kind == "mute":
             self.script("set volume output muted (not (output muted of (get volume settings)))")
         elif kind == "run":
@@ -190,10 +225,7 @@ class Mac:
         except DeckError:
             pass
         try:
-            front = self.call(["lsappinfo", "front"])
-            info = self.call(["lsappinfo", "info", "-only", "bundlepath", front])
-            match = re.search(r"([^/\"]+)\.app\"?\s*$", info)
-            state["front"] = match.group(1) if match else None
+            state["front"] = Path(self.front() or "").stem or None
         except DeckError:
             pass
         return state
